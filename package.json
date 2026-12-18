@@ -1,0 +1,10 @@
+{
+  "name": "average-constitution",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A crowd-averaged rewrite of the US Constitution",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": "22.x" },
+  "dependencies": { "pg": "^8.13.0" }
+}

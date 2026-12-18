@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: average-constitution
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: average-constitution-db
+          property: connectionString
+      - key: ADMIN_KEY
+        generateValue: true
+
+databases:
+  - name: average-constitution-db
+    plan: free
+    ipAllowList: []

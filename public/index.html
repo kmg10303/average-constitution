@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The average Constitution</title>
+<meta name="description" content="Rewrite any clause of the US Constitution. Every clause reads as the average of everyone's versions.">
+<meta property="og:title" content="The average Constitution">
+<meta property="og:description" content="Rewrite any clause. The text becomes the average of everyone's versions.">
+<meta name="theme-color" content="#0e0c0d">
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Libre+Franklin:wght@400;600;700&family=Pirata+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e0c0d;--pane:#171415;--tile:#3b3236;--line:#352e30;--ink:#f6f1f0;--soft:#aba1a3;--red:#e8323f;--btn:#cf2231;--del:#ff8d92;--blue:#b3c8ff;--bluebg:#223056}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input,textarea{font:inherit;color:inherit}
+button,input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--pane);padding:0 16px}
+button{cursor:pointer}button:hover{border-color:var(--soft)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
+textarea{width:100%;border:1px solid var(--soft);border-radius:10px;background:var(--bg);padding:12px;font:17px/1.6 "Libre Caslon Text",Georgia,serif;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.txt{font-family:"Libre Caslon Text",Georgia,serif;white-space:pre-line;overflow-wrap:anywhere}.txt em{color:var(--soft)}
+ins{color:var(--blue);background:var(--bluebg);text-decoration:none;border-radius:3px;padding:1px 3px}ins.mean{border-bottom:2px solid var(--blue)}del{color:var(--del)}
+.pane{background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header,main{max-width:1240px;margin:auto;padding-inline:max(16px,2.6vw)}
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:14px}
+header i{font:normal 30px/44px "Pirata One",serif;background:var(--btn);border-radius:10px;width:44px;text-align:center}
+h1{font-size:clamp(20px,2.6vw,27px);line-height:1.1}
+#stats{color:var(--soft);font-size:15px;margin-right:auto}#stats b{color:var(--ink)}
+#note{margin-bottom:12px;background:var(--bluebg);border-radius:10px;padding:10px 14px;font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:40px}
+#note{grid-column:1/-1;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tools input{flex:1 1 150px;background:var(--bg)}.tools button{background:var(--bg)}
+.seg{display:flex}.seg button{border-radius:0 10px 10px 0}.seg button:first-child{border-radius:10px 0 0 10px;margin-right:-1px}
+button[aria-pressed=true]:not(.k){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+#map>div{display:flex;flex-direction:column}
+#map h2{font-size:14px;margin:8px 0 5px}#map h2 span{font-weight:400;color:var(--soft)}
+#tip{position:fixed;z-index:9;max-width:min(270px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 13px;font-size:15px;line-height:1.4;pointer-events:none}#tip b{display:block;font-size:13px;font-weight:600;opacity:.7}
+.r{display:flex;gap:6px;align-items:stretch;margin-bottom:4px;flex:1 1 auto}.r>span{flex:0 0 26px;font-size:13px;color:var(--soft);align-self:center}
+.r>div{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.k{min-height:30px;padding:0;border:0;border-radius:5px;flex:var(--w) 1 24px;font-size:13px;font-weight:700;color:#fff;background:color-mix(in srgb,var(--red) var(--h,0%),var(--tile));transition:background .4s}
+.k:hover{filter:brightness(1.35)}.k[aria-pressed=true]{box-shadow:0 0 0 2px var(--pane),0 0 0 4px var(--ink);z-index:1}.k.dim{opacity:.22}
+#am{grid-column:1/-1}#am>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:2px 14px}#am .r>span{flex-basis:42px}
+#cap{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#text h2{font-size:20px;margin:26px 0 4px}#text h2:first-child{margin-top:4px}#text h3{font-size:14px;color:var(--soft);margin-top:12px}
+#text p{font-size:17px;line-height:1.7;padding:6px 10px;margin-inline:-10px;border-radius:8px;cursor:pointer}#text p:hover{background:var(--tile)}#text p.on{box-shadow:inset 0 0 0 2px var(--ink)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}header i{display:none}.k{min-height:36px}}
+@media(max-width:520px){#map{grid-template-columns:minmax(0,1fr)}h1{flex:1 1 0}.tools input{flex-basis:100%}.tools .seg{flex:1}.seg button{flex:1}#stats{order:3;flex-basis:100%}}
+</style>
+<header><i aria-hidden="true">We</i><h1>The average Constitution</h1><p id="stats" aria-live="polite"></p><button id="howb">How it works</button></header>
+<main>
+<p id="note" role="status" hidden></p>
+<section class="pane" aria-label="Clauses">
+<div class="tools"><input id="find" type="search" placeholder="Find a clause" aria-label="Find a clause"><div class="seg" role="group" aria-label="View"><button data-v="map">Map</button><button data-v="text">Full text</button></div><button id="rand">Random</button></div>
+<div id="map"></div><p id="cap"></p><div id="tip" aria-hidden="true" hidden></div><div id="text" class="txt" hidden></div>
+</section>
+
+<style>
+#side{display:grid;gap:16px;position:sticky;top:12px;scroll-margin-top:12px}
+#pick{padding:20px}
+#pick h2{font-size:15px;color:var(--soft);font-weight:600}
+#sum{font-weight:600;margin-top:4px}#avg{font-size:clamp(17px,1.7vw,20px);line-height:1.65;margin:10px 0 18px;max-height:46vh;overflow-y:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row .go{flex:1 1 150px}
+#edit textarea{min-height:170px;margin:10px 0}#edit h3{font-size:14px;color:var(--soft);margin:18px 0 4px}#pv{font-size:16px;line-height:1.65;max-height:30vh;overflow-y:auto}
+#msg{font-size:15px;margin-top:10px}#msg:empty{display:none}
+details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;padding-top:14px;font-weight:600}
+#vers{max-height:46vh;overflow-y:auto}
+.sp{margin:12px 0 18px;font-size:15px}.v{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;margin-top:7px;overflow-wrap:anywhere}.v small{color:var(--soft);font-size:13px}.v u{grid-column:1/-1;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--soft) var(--p),var(--tile) 0)}.v.win{font-weight:700}.v.win u{background:linear-gradient(90deg,var(--red) var(--p),var(--tile) 0)}
+.sub{font-size:15px;line-height:1.6;padding:10px 0;border-top:1px solid var(--line)}.sub b{font:600 14px "Libre Franklin",Arial,sans-serif;color:var(--soft);display:flex;justify-content:space-between;align-items:center}
+#top h2{font-size:17px}#top p{color:var(--soft);margin-top:6px}
+#board button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;border:0;border-radius:8px;padding:9px 0;text-align:left;background:none}#board button:hover span{text-decoration:underline}#board u{grid-column:1/-1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--red) var(--p),var(--tile) 0)}
+@media(max-width:860px){#side{position:static}#avg,#vers,#pv{max-height:none}}
+</style>
+<div id="side">
+<section class="pane" id="pick" aria-label="Chosen clause">
+<h2 id="name"></h2><p id="sum"></p>
+<div id="read"><p id="avg" class="txt"></p><div class="row"><button class="go" id="rew">Rewrite this</button><button id="drop">Withdraw mine</button></div></div>
+<div id="edit" hidden><textarea id="draft" maxlength="6000" aria-label="Your version"></textarea><div class="row"><button class="go" id="send">Submit</button><button id="cancel">Cancel</button><button id="orig">Use original</button></div><h3>Average with yours in it</h3><p id="pv" class="txt"></p></div>
+<p id="msg" role="status"></p>
+<details id="det"><summary></summary><div id="vers"></div></details>
+</section>
+<section class="pane" id="top"><h2>Most rewritten</h2><div id="board"></div></section>
+</div>
+</main>
+
+<style>
+dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}dialog::backdrop{background:#000a}
+dialog h2{font-size:24px}dialog .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}dialog h3{margin:22px 0 4px;font-size:17px}dialog p{max-width:72ch}dialog a{color:var(--blue)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.three label{font-size:14px;font-weight:600}.three textarea{margin-top:4px;height:200px;font-size:16px;line-height:1.5}
+#labout{font-size:18px;line-height:1.7;margin-top:12px}
+@media(max-width:640px){.three{grid-template-columns:minmax(0,1fr)}.three textarea{height:130px}}
+</style>
+<dialog id="how" aria-labelledby="howh">
+<div class="head"><h2 id="howh">How it works</h2><button id="howx">Close</button></div>
+<p>Every clause reads as the average of all the versions people submit. Where wording differs, the version closest to everyone else’s wins. Where only a number differs, the numbers are averaged and rounded.</p>
+<h3>Try it</h3><p>A made-up example. Edit the boxes and watch the result.</p>
+<div class="three"><label>Version 1<textarea id="lab1"></textarea></label><label>Version 2<textarea id="lab2"></textarea></label><label>Version 3<textarea id="lab3"></textarea></label></div>
+<p id="labout" class="txt" aria-live="polite"></p>
+<h3>Who counts</h3><p>You get one version per clause and can change or withdraw it. Only people who rewrote a clause count toward it, so the first version of a clause becomes the clause until someone else weighs in.</p>
+<h3>Accounts</h3><p>There are none, and versions appear without names. A cookie in this browser remembers which versions are yours, so if you clear your cookies you can no longer change them. Everything you submit is public.</p>
+<h3>Starting text</h3><p>The 1787 original plus all 27 amendments as ratified, including parts that later amendments replaced. Amendment XXVIII starts blank.</p>
+</dialog>
+
+<script src="/constitution.js"></script>
+<script src="/engine.js"></script>
+<script src="/app.js"></script>
+</body></html>
