@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The average Constitution</title>
+<title>The People’s Constitution</title>
 <meta name="description" content="Rewrite any clause of the US Constitution, or play duels to decide which versions win.">
-<meta property="og:title" content="The average Constitution">
+<meta property="og:title" content="The People’s Constitution">
 <meta property="og:description" content="Rewrite any clause, or play duels to decide which versions win.">
 <meta name="theme-color" content="#0e0c0d">
 <link rel="icon" href="/icon.svg">
@@ -53,7 +53,7 @@ button[aria-pressed=true]:not(.k){background:var(--ink);border-color:var(--ink);
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}header i{display:none}.k{min-height:36px}}
 @media(max-width:520px){#map{grid-template-columns:minmax(0,1fr)}h1{flex:1 1 100%}header button{flex:1}.tools input{flex-basis:100%}.tools .seg{flex:1}.seg button{flex:1}#stats{flex-basis:100%}}
 </style>
-<header><i aria-hidden="true">We</i><h1>The average Constitution</h1><p id="stats" aria-live="polite"></p><button id="howb">How it works</button><button class="go" id="play">Play duels</button></header>
+<header><i aria-hidden="true">We</i><h1>The People’s Constitution</h1><p id="stats" aria-live="polite"></p><button id="howb">How it works</button><button class="go" id="play">Play duels</button></header>
 <main>
 <p id="note" role="status" hidden></p>
 <section class="pane" aria-label="Clauses">
@@ -98,6 +98,7 @@ dialog h2{font-size:24px}dialog .head{display:flex;justify-content:space-between
 <h3>Duels</h3><p>You see two versions of the same clause and pick the better one. The original competes too. You never judge your own version, and you see each pair only once.</p>
 <h3>Earning an edit</h3><p>Every edit costs five duels. If there are fewer than five you haven’t played, playing those is enough. Extra duels count toward your next edit.</p>
 <h3>What wins</h3><p>Beating a strong version counts for more than beating a weak one (the method is called Bradley-Terry). A new version needs at least three duels before it can replace the original. If you change your version, its record starts over.</p>
+<h3>Starter versions</h3><p>To get the duels going, the site opened with 100 versions written by AI, drawn from ideas across the political spectrum. They are marked “Starter” in each clause’s list of versions and get no special treatment.</p>
 <h3>Accounts</h3><p>There are none, and versions appear without names. A cookie in this browser remembers your version and your duels, so if you clear your cookies you lose both. Everything you submit is public.</p>
 <h3>Starting text</h3><p>The 1787 original plus all 27 amendments as ratified, including parts that later amendments replaced. Amendment XXVIII starts blank.</p>
 </dialog>

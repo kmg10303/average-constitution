@@ -1,6 +1,6 @@
-// The average Constitution: serves the page, stores versions and duels in Postgres, streams changes live.
+// The People's Constitution: serves the page, stores versions and duels in Postgres, streams changes live.
 const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib'),crypto=require('crypto');
-const DOC=require('./public/constitution.js'),{rank}=require('./public/rank.js');
+const DOC=require('./public/constitution.js'),{rank}=require('./public/rank.js'),SEEDS=process.env.NO_SEEDS?[]:require('./seeds.js');
 
 const {PORT=3000,DATABASE_URL,ADMIN_KEY,RENDER}=process.env;
 const CLAUSES=new Map(DOC.flatMap(g=>g.c.map(c=>[c[0],c[2]])));
@@ -20,8 +20,18 @@ function countDuel(who,id,win,lose,n=1){
   const t=wins[id]??={},k=win+'>'+lose;t[k]=(t[k]||0)+n;if(!t[k])delete t[k];
   duelRows+=n;if(n>0)seenBy(who).add(pairOf(id,win,lose));
 }
+const remember=r=>{if(CLAUSES.has(r.clause)){(versions[r.clause]??={})[r.person]={t:r.body,at:Number(r.at),k:keyOf(r.clause,r.body)};versionRows++}};
+// Starter versions belong to made-up people whose ids all begin with the same mark, which the page shows as "Starter".
+const seedRows=()=>SEEDS.map(([clause,body],i)=>({person:'5eed'+String(i+1).padStart(20,'0'),clause,body,at:i+1}));
+async function seed(){ // once only: the "seeds-1" row says it has been done, so removed starters stay removed
+  const rows=seedRows();if(!rows.length)return;
+  const r=await pool.query(`WITH mark AS (INSERT INTO people VALUES('seeds-1',0) ON CONFLICT DO NOTHING RETURNING 1)
+    INSERT INTO versions SELECT p,c,b,a FROM unnest($1::text[],$2::text[],$3::text[],$4::bigint[]) AS s(p,c,b,a) WHERE EXISTS(SELECT 1 FROM mark) ON CONFLICT DO NOTHING`,
+    [rows.map(r=>r.person),rows.map(r=>r.clause),rows.map(r=>r.body),rows.map(r=>r.at)]);
+  if(r.rowCount)console.log(`Added ${r.rowCount} starter versions.`);
+}
 async function openDb(){
-  if(!DATABASE_URL){console.warn('No DATABASE_URL: everything is kept in memory only.');return}
+  if(!DATABASE_URL){console.warn('No DATABASE_URL: everything is kept in memory only.');seedRows().forEach(remember);return}
   const {Pool}=require('pg');pool=new Pool({connectionString:DATABASE_URL,max:5});
   pool.on('error',e=>console.error('Database connection lost:',e.message));
   for(let i=1;;i++){
@@ -29,8 +39,9 @@ async function openDb(){
       await pool.query('CREATE TABLE IF NOT EXISTS versions(person text NOT NULL,clause text NOT NULL,body text NOT NULL,at bigint NOT NULL,PRIMARY KEY(person,clause))');
       await pool.query('CREATE TABLE IF NOT EXISTS duels(person text NOT NULL,pair text NOT NULL,clause text NOT NULL,win text NOT NULL,lose text NOT NULL,at bigint NOT NULL,PRIMARY KEY(person,pair))');
       await pool.query('CREATE TABLE IF NOT EXISTS people(person text PRIMARY KEY,credit int NOT NULL)');
+      await seed();
       const v=await pool.query('SELECT person,clause,body,at FROM versions'),d=await pool.query('SELECT person,clause,win,lose FROM duels'),p=await pool.query('SELECT person,credit FROM people');
-      for(const r of v.rows)if(CLAUSES.has(r.clause)){(versions[r.clause]??={})[r.person]={t:r.body,at:Number(r.at),k:keyOf(r.clause,r.body)};versionRows++}
+      v.rows.forEach(remember);
       for(const r of d.rows)countDuel(r.person,r.clause,r.win,r.lose);
       for(const r of p.rows)credit.set(r.person,r.credit);
       console.log(`Loaded ${versionRows} versions and ${duelRows} duels.`);return;

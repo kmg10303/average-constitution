@@ -14,3 +14,7 @@ assert.equal(top([v('p','a'),v('q','b')],{'a>original':5,'b>a':4,'a>b':1}),'b','
 assert.equal(top([v('p','b')],{'a>original':5,'b>original':3}),'b','withdrawn versions do not count');
 assert.deepEqual(rank('base',[v('p','a'),v('q','a')],{}).find(c=>c.k==='a').who,['p','q'],'same text shares a record');
 console.log('All checks pass.');
+const SEEDS=require('./seeds.js'),base=Object.fromEntries(DOC.flatMap(g=>g.c.map(c=>[c[0],c[2]])));
+assert.equal(SEEDS.length,100);assert.equal(new Set(SEEDS.map(s=>s.join())).size,100);
+for(const [id,t] of SEEDS){assert(id in base,id);assert(t&&t!==base[id]&&t.length<6000,id)}
+console.log('100 starter versions are valid.');

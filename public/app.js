@@ -52,6 +52,7 @@ function tip(c){ // the summary that follows the tile under the pointer or keybo
   t.style.left=Math.max(12,Math.min(innerWidth-w-12,k.left+k.width/2-w/2))+'px';
   t.style.top=(k.top-h-10>8?k.top-h-10:k.bottom+10)+'px';
 }
+const isStarter=who=>who.startsWith('5eed0000000000'); // AI-written versions the site opened with
 function panel(){
   const c=C[cur],n=c.n,m=mine(cur);
   $('#name').textContent=c.name;$('#sum').textContent=c.note;
@@ -70,9 +71,9 @@ function panel(){
   const r=rank(c.text,listOf(cur),wins[cur]);
   $('#det summary').textContent=`See all ${r.length} versions`;
   $('#vers').innerHTML=r.slice(0,60).map((v,i)=>{
-    const own=v.who.includes(me),d=v.w+v.l,tags=[i?'':'In the text now',v.k==='original'?'Original':'',own?'Yours':''].filter(Boolean).join(', ')||'#'+(i+1);
+    const own=v.who.includes(me),starter=v.who.length>0&&v.who.every(isStarter),d=v.w+v.l,tags=[i?'':'In the text now',v.k==='original'?'Original':'',starter?'Starter':'',own?'Yours':''].filter(Boolean).join(', ')||'#'+(i+1);
     const score=d?`${plural(v.w,'win')}, ${plural(v.l,'loss')}`:'No duels yet';
-    const tools=owner&&v.who.length&&!own?`<span><button data-rm="${esc(v.who.join())}">Remove</button>${v.who.length===1?` <button data-ban="${esc(v.who[0])}">Remove all by this person</button>`:''}</span>`:'';
+    const tools=owner&&v.who.length&&!own?`<span><button data-rm="${esc(v.who.join())}">Remove</button>${v.who.length===1&&!starter?` <button data-ban="${esc(v.who[0])}">Remove all by this person</button>`:''}</span>`:'';
     return `<div class="sub txt${i?'':' win'}"><b><span>${tags}</span><span>${score}</span>${tools}</b>${v.k==='original'?esc(v.t)||none(c):markup(c.text,v.t)||none(c)}</div>`;
   }).join('');
 }
