@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The average Constitution</title>
-<meta name="description" content="Rewrite any clause of the US Constitution. Every clause reads as the average of everyone's versions.">
+<meta name="description" content="Rewrite any clause of the US Constitution, or play duels to decide which versions win.">
 <meta property="og:title" content="The average Constitution">
-<meta property="og:description" content="Rewrite any clause. The text becomes the average of everyone's versions.">
+<meta property="og:description" content="Rewrite any clause, or play duels to decide which versions win.">
 <meta name="theme-color" content="#0e0c0d">
 <link rel="icon" href="/icon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,9 +51,9 @@ button[aria-pressed=true]:not(.k){background:var(--ink);border-color:var(--ink);
 #text h2{font-size:20px;margin:26px 0 4px}#text h2:first-child{margin-top:4px}#text h3{font-size:14px;color:var(--soft);margin-top:12px}
 #text p{font-size:17px;line-height:1.7;padding:6px 10px;margin-inline:-10px;border-radius:8px;cursor:pointer}#text p:hover{background:var(--tile)}#text p.on{box-shadow:inset 0 0 0 2px var(--ink)}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}header i{display:none}.k{min-height:36px}}
-@media(max-width:520px){#map{grid-template-columns:minmax(0,1fr)}h1{flex:1 1 0}.tools input{flex-basis:100%}.tools .seg{flex:1}.seg button{flex:1}#stats{order:3;flex-basis:100%}}
+@media(max-width:520px){#map{grid-template-columns:minmax(0,1fr)}h1{flex:1 1 100%}header button{flex:1}.tools input{flex-basis:100%}.tools .seg{flex:1}.seg button{flex:1}#stats{flex-basis:100%}}
 </style>
-<header><i aria-hidden="true">We</i><h1>The average Constitution</h1><p id="stats" aria-live="polite"></p><button id="howb">How it works</button></header>
+<header><i aria-hidden="true">We</i><h1>The average Constitution</h1><p id="stats" aria-live="polite"></p><button id="howb">How it works</button><button class="go" id="play">Play duels</button></header>
 <main>
 <p id="note" role="status" hidden></p>
 <section class="pane" aria-label="Clauses">
@@ -71,8 +71,7 @@ button[aria-pressed=true]:not(.k){background:var(--ink);border-color:var(--ink);
 #msg{font-size:15px;margin-top:10px}#msg:empty{display:none}
 details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;padding-top:14px;font-weight:600}
 #vers{max-height:46vh;overflow-y:auto}
-.sp{margin:12px 0 18px;font-size:15px}.v{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;margin-top:7px;overflow-wrap:anywhere}.v small{color:var(--soft);font-size:13px}.v u{grid-column:1/-1;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--soft) var(--p),var(--tile) 0)}.v.win{font-weight:700}.v.win u{background:linear-gradient(90deg,var(--red) var(--p),var(--tile) 0)}
-.sub{font-size:15px;line-height:1.6;padding:10px 0;border-top:1px solid var(--line)}.sub b{font:600 14px "Libre Franklin",Arial,sans-serif;color:var(--soft);display:flex;justify-content:space-between;align-items:center}
+.sub{font-size:15px;line-height:1.6;padding:10px 0;border-top:1px solid var(--line)}.sub b{font:600 14px/1.5 "Libre Franklin",Arial,sans-serif;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;white-space:normal}.sub b button{font-weight:400}.sub.win b span:first-child{color:var(--ink)}
 #top h2{font-size:17px}#top p{color:var(--soft);margin-top:6px}
 #board button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;border:0;border-radius:8px;padding:9px 0;text-align:left;background:none}#board button:hover span{text-decoration:underline}#board u{grid-column:1/-1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--red) var(--p),var(--tile) 0)}
 @media(max-width:860px){#side{position:static}#avg,#vers,#pv{max-height:none}}
@@ -81,7 +80,7 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;
 <section class="pane" id="pick" aria-label="Chosen clause">
 <h2 id="name"></h2><p id="sum"></p>
 <div id="read"><p id="avg" class="txt"></p><div class="row"><button class="go" id="rew">Rewrite this</button><button id="drop">Withdraw mine</button></div></div>
-<div id="edit" hidden><textarea id="draft" maxlength="6000" aria-label="Your version"></textarea><div class="row"><button class="go" id="send">Submit</button><button id="cancel">Cancel</button><button id="orig">Use original</button></div><h3>Average with yours in it</h3><p id="pv" class="txt"></p></div>
+<div id="edit" hidden><textarea id="draft" maxlength="6000" aria-label="Your version"></textarea><div class="row"><button class="go" id="send">Submit</button><button id="cancel">Cancel</button><button id="orig">Use original</button></div><h3>Your changes</h3><p id="pv" class="txt"></p></div>
 <p id="msg" role="status"></p>
 <details id="det"><summary></summary><div id="vers"></div></details>
 </section>
@@ -92,22 +91,35 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;
 <style>
 dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}dialog::backdrop{background:#000a}
 dialog h2{font-size:24px}dialog .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}dialog h3{margin:22px 0 4px;font-size:17px}dialog p{max-width:72ch}dialog a{color:var(--blue)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.three label{font-size:14px;font-weight:600}.three textarea{margin-top:4px;height:200px;font-size:16px;line-height:1.5}
-#labout{font-size:18px;line-height:1.7;margin-top:12px}
-@media(max-width:640px){.three{grid-template-columns:minmax(0,1fr)}.three textarea{height:130px}}
 </style>
 <dialog id="how" aria-labelledby="howh">
 <div class="head"><h2 id="howh">How it works</h2><button id="howx">Close</button></div>
-<p>Every clause reads as the average of all the versions people submit. Where wording differs, the version closest to everyone else’s wins. Where only a number differs, the numbers are averaged and rounded.</p>
-<h3>Try it</h3><p>A made-up example. Edit the boxes and watch the result.</p>
-<div class="three"><label>Version 1<textarea id="lab1"></textarea></label><label>Version 2<textarea id="lab2"></textarea></label><label>Version 3<textarea id="lab3"></textarea></label></div>
-<p id="labout" class="txt" aria-live="polite"></p>
-<h3>Who counts</h3><p>You get one version per clause and can change or withdraw it. Only people who rewrote a clause count toward it, so the first version of a clause becomes the clause until someone else weighs in.</p>
-<h3>Accounts</h3><p>There are none, and versions appear without names. A cookie in this browser remembers which versions are yours, so if you clear your cookies you can no longer change them. Everything you submit is public.</p>
+<p>Rewrite any clause, or play duels. The version that does best in duels becomes the text.</p>
+<h3>Duels</h3><p>You see two versions of the same clause and pick the better one. The original competes too. You never judge your own version, and you see each pair only once.</p>
+<h3>Earning an edit</h3><p>Every edit costs five duels. If there are fewer than five you haven’t played, playing those is enough. Extra duels count toward your next edit.</p>
+<h3>What wins</h3><p>Beating a strong version counts for more than beating a weak one (the method is called Bradley-Terry). A new version needs at least three duels before it can replace the original. If you change your version, its record starts over.</p>
+<h3>Accounts</h3><p>There are none, and versions appear without names. A cookie in this browser remembers your version and your duels, so if you clear your cookies you lose both. Everything you submit is public.</p>
 <h3>Starting text</h3><p>The 1787 original plus all 27 amendments as ratified, including parts that later amendments replaced. Amendment XXVIII starts blank.</p>
 </dialog>
 
+<style>
+#duel{width:min(1040px,calc(100vw - 24px))}#duel .head button{flex:none}#duel .head p{color:var(--soft);font-size:15px}
+#dots{display:flex;gap:6px;align-items:center;color:var(--soft);font-size:15px;flex-wrap:wrap}#dots i{width:26px;height:8px;border-radius:4px;background:var(--tile)}#dots i.on{background:var(--red)}#dots span{margin-left:6px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.card{display:block;text-align:left;vertical-align:top;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:20px;font-size:19px;line-height:1.65;min-height:180px;height:100%}
+.card:hover:not(:disabled),.card:focus-visible{border-color:var(--red)}.card:disabled{opacity:1}.card.picked{border-color:var(--red);background:var(--tile)}
+.card mark{background:var(--bluebg);color:var(--blue);border-radius:3px;padding:1px 3px}
+@media(max-width:640px){#cards{grid-template-columns:minmax(0,1fr);gap:10px}.card{min-height:0;padding:14px;font-size:17px;line-height:1.55}}
+</style>
+<dialog id="duel" aria-labelledby="duelh">
+<div class="head"><div><h2 id="duelh">Which is better?</h2><p id="dname"></p></div><button id="duelx">Done</button></div>
+<div id="dots" role="status"></div>
+<div id="cards"><button class="card txt" id="ca"></button><button class="card txt" id="cb"></button></div>
+<div class="row"><button id="skip">Skip</button><button id="full">Show full text</button><button class="go" id="back" hidden>Back to my edit</button><span id="dmsg"></span></div>
+</dialog>
+
 <script src="/constitution.js"></script>
-<script src="/engine.js"></script>
+<script src="/diff.js"></script>
+<script src="/rank.js"></script>
 <script src="/app.js"></script>
 </body></html>

@@ -1,6 +1,6 @@
 # The average Constitution
 
-Anyone can rewrite any clause of the US Constitution. Every clause reads as the average of everyone's versions: the wording closest to all the others wins, and numbers are averaged.
+Anyone can rewrite any clause of the US Constitution. Duels decide which version becomes the text: people see two versions of a clause and pick the better one. Every edit costs five duels, or however many are left to play if that is fewer.
 
 ## Deploy on Render
 
@@ -18,13 +18,14 @@ The free database expires 30 days after it is created. Upgrade it before then, o
 
 Then open http://localhost:3000. Without `DATABASE_URL`, versions are kept in memory and disappear on restart. Set `ADMIN_KEY` to try the owner tools.
 
-`npm test` checks the averaging rules.
+`npm test` checks the text comparison and the duel ranking.
 
 ## Files
 
-- `server.js`: serves the page, stores versions, streams changes, limits abuse
-- `public/engine.js`: the averaging
+- `server.js`: serves the page, stores versions and duels, picks matchups, limits abuse. `PRICE` is the number of duels per edit.
+- `public/rank.js`: the Bradley-Terry ranking. `MIN_DUELS` is how many duels a version needs before it can replace the original.
+- `public/diff.js`: the word comparison used for highlighting
 - `public/constitution.js`: the starting text. Clause ids are stored in the database, so keep them.
 - `public/app.js`, `public/index.html`: the page
 
-Run one instance only. The server keeps a working copy of all versions in memory, so two instances would drift apart.
+Run one instance only. The server keeps a working copy of all versions and duels in memory, so two instances would drift apart.
