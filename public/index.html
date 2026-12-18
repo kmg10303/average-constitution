@@ -104,7 +104,7 @@ dialog h2{font-size:24px}dialog .head{display:flex;justify-content:space-between
 </dialog>
 
 <style>
-#duel{width:min(1040px,calc(100vw - 24px))}#duel .head button{flex:none}#duel .head p{color:var(--soft);font-size:15px}
+#duel{width:min(1040px,calc(100vw - 24px))}#duel .head{align-items:flex-start}#duel .head button{flex:none}#duel .head p{color:var(--soft);font-size:15px;margin-top:4px}#duel .head p b{color:var(--ink);font-weight:600;font-size:16px;margin-right:6px}
 #dots{display:flex;gap:6px;align-items:center;color:var(--soft);font-size:15px;flex-wrap:wrap}#dots i{width:26px;height:8px;border-radius:4px;background:var(--tile)}#dots i.on{background:var(--red)}#dots span{margin-left:6px}
 #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
 .card{display:block;text-align:left;vertical-align:top;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:20px;font-size:19px;line-height:1.65;min-height:180px;height:100%}
@@ -113,7 +113,7 @@ dialog h2{font-size:24px}dialog .head{display:flex;justify-content:space-between
 @media(max-width:640px){#cards{grid-template-columns:minmax(0,1fr);gap:10px}.card{min-height:0;padding:14px;font-size:17px;line-height:1.55}}
 </style>
 <dialog id="duel" aria-labelledby="duelh">
-<div class="head"><div><h2 id="duelh">Which is better?</h2><p id="dname"></p></div><button id="duelx">Done</button></div>
+<div class="head"><div><h2 id="duelh">Which version would you rather have?</h2><p id="dname"></p></div><button id="duelx">Done</button></div>
 <div id="dots" role="status"></div>
 <div id="cards"><button class="card txt" id="ca"></button><button class="card txt" id="cb"></button></div>
 <div class="row"><button id="skip">Skip</button><button id="full">Show full text</button><button class="go" id="back" hidden>Back to my edit</button><span id="dmsg"></span></div>

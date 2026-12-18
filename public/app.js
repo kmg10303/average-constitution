@@ -129,14 +129,16 @@ let duel=null,full=false,waiting=false;
 const D=$('#duel');
 // one side of a duel: words that differ are marked, long shared stretches are shortened
 function side(mineT,otherT){
-  if(!mineT)return{h:C[duel.id].text?'<em>Strike this clause.</em>':'<em>Leave it blank.</em>',cut:false};
-  const A=words(mineT),B=words(otherT);let h='',p=0,cut=false;
+  if(!mineT)return{h:C[duel.id].text?'<em>Remove this clause entirely.</em>':'<em>Add nothing.</em>',cut:false};
+  const A=words(mineT),B=words(otherT),hs=diff(A,B);let h='',p=0,cut=false;
+  // marks only help when the two are versions of the same sentence
+  const gone=hs.reduce((n,x)=>n+x.b-x.a,0),added=hs.reduce((n,x)=>n+x.d-x.c,0);
+  if(!otherT||gone>A.length*.6||added>B.length*.6)return{h:esc(mineT),cut:false};
   const same=(ts,first,last)=>{
     const keep=12;
     if(!full&&ts.length>keep*2+8){cut=true;const a=first?[]:ts.slice(0,keep),b=last?[]:ts.slice(-keep);h+=(a.length?(h?a[0].sp:'')+esc(join(a)):'')+' … '+esc(join(b))}
     else if(ts.length)h+=(h?ts[0].sp:'')+esc(join(ts));
   };
-  const hs=diff(A,B);
   hs.forEach((x,i)=>{same(A.slice(p,x.a),i===0,false);if(x.b>x.a)h+=(h?A[x.a].sp:'')+`<mark>${esc(join(A.slice(x.a,x.b)))}</mark>`;p=x.b});
   same(A.slice(p),false,true);
   return{h,cut};
@@ -144,8 +146,8 @@ function side(mineT,otherT){
 function drawDuel(note=''){
   const got=Math.min(you.credit,you.price),c=duel&&C[duel.id];
   $('#dots').innerHTML=Array.from({length:you.price},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('')+`<span>${you.need?`${plural(you.need,'more duel')} to earn an edit`:'You can submit an edit'}</span>`;
-  $('#duelh').textContent=duel?'Which is better?':'No duels left for now';
-  $('#dname').textContent=duel?`${c.name}. ${c.note}`:'Rewrite a clause to start the next one, or come back when others have.';
+  $('#duelh').textContent=!duel?'No duels left for now':c.text?'Which version would you rather have?':duel.a&&duel.b?'Which would you add to the Constitution?':'Would you add this to the Constitution?';
+  $('#dname').innerHTML=duel?(c.text?`<b>Original rule: ${esc(c.note)}</b> ${esc(c.name)}`:`<b>${duel.a&&duel.b?'Two ideas':'An idea'} for a brand new amendment.</b>`):'Rewrite a clause to start the next one, or come back when others have.';
   $('#cards').hidden=$('#skip').hidden=!duel;$('#full').hidden=true;
   if(duel){
     const a=side(duel.a,duel.b),b=side(duel.b,duel.a);

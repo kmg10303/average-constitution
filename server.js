@@ -73,7 +73,10 @@ function offer(me){
   offers.delete(me);
   const s=seen.get(me),sk=skips.get(me);
   // Prefer clauses with more to settle, then versions that are strong or barely tested.
-  const ids=Object.keys(versions).map(id=>[id,Math.random()*Math.sqrt(contenders(id).length)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  // Someone's first few duels are short edits of real clauses. Proposals for a blank clause have nothing in common, so they come later.
+  const fresh=(s?.size||0)<3;
+  const weight=id=>{const t=CLAUSES.get(id);return Math.random()*Math.sqrt(contenders(id).length)*(t?1:.5)*(fresh&&t.length<=350?3:1)-(fresh&&!t?1000:0)};
+  const ids=Object.keys(versions).map(id=>[id,weight(id)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   for(const again of [false,true])for(const id of ids){
     const o=options(me,id).map(c=>[c.k,Math.log(c.s)+1.5/Math.sqrt(c.w+c.l+1)+Math.random()*.3]).sort((a,b)=>b[1]-a[1]);
     let best=null;
